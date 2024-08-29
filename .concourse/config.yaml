@@ -1,0 +1,205 @@
+---
+jobs:
+- name: tests
+  plan:
+    - get: runner-image
+    - get: ci-broker
+      trigger: true
+
+    # tests images
+    - in_parallel:
+        fail_fast: true
+        steps:
+          # run cargo build
+          - task: cargo-test-all
+            image: runner-image
+            config:
+              platform: linux
+              inputs:
+                - name: ci-broker
+              outputs:
+                - name: output.txt
+              run:
+                dir: ci-broker
+                path: /bin/bash
+                args:
+                  - -c
+                  - |
+                    . "$HOME/.cargo/env"
+                    
+                    git --version
+                    cargo --version
+                    rustc --version
+                    
+                    # run tests
+                    export RUST_BACKTRACE=1 
+                    cargo fmt --check
+                    cargo clippy --all-targets --workspace -- -Dwarnings
+                    cargo doc --workspace
+                    cargo test --workspace --no-fail-fast
+                                      
+
+          - do:
+            - task: env-vars
+              image: runner-image
+              config:
+                platform: linux
+                inputs:
+                  - name: ci-broker
+                outputs: [ { name: git-facts } ]
+                run:
+                  path: /bin/bash
+                  dir: ci-broker
+                  args:
+                    - -c
+                    - |
+                      git --version
+                      . "$HOME/.cargo/env"
+        
+                      git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
+                      # git fetch --all --tags
+        
+                      ## rev                        
+                      # Set source date. This is honored by `asciidoctor` and other tools.
+                      echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
+        
+                      echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
+        
+                      rust_toolchain=`cat ./rust-toolchain | head 1`
+        
+                      echo "$rust_toolchain" | tr -d '\n' > ../git-facts/rust_toolchain
+                      
+                      cat ../git-facts/rust_toolchain
+                      ls -alh ../git-facts/
+                      pwd
+
+            - put: git-params
+              params:
+                directory: git-facts
+
+
+
+- name: build-and-push-images
+  plan:
+  - get: runner-image
+    trigger: false
+    passed:
+      - tests
+  - get: ci-broker
+    passed:
+      - tests
+  - get: ci-broker_container
+    passed:
+      - tests
+
+  - get: git-data
+    resource: git-params
+    trigger: true
+    passed: [tests]
+
+  - load_var: source_date
+    file: git-data/source_date
+    format: raw
+    reveal: true
+  - load_var: git_head
+    file: git-data/git_head
+    format: raw
+    reveal: true
+  - load_var: rust_toolchain
+    file: git-data/rust_toolchain
+    format: raw
+    reveal: true
+
+  - task: build-ci-broker-image
+    privileged: true
+    output_mapping:
+      image: ci-broker-image
+    config:
+
+      platform: linux
+      image_resource:
+        type: registry-image
+        source:
+          repository: concourse/oci-build-task
+      inputs:
+      - name: ci-broker
+      - name: ci-broker_container
+      outputs:
+      - name: image
+      params:
+        CONTEXT: ci-broker/
+        DOCKERFILE: ci-broker_container/radicle-ci-broker/Containerfile
+        BUILD_ARG_LC_ALL: C
+        BUILD_ARG_TZ: UTC0
+        BUILD_ARG_SOURCE_DATE_EPOCH: ((.:source_date))
+        BUILD_ARG_RUST_TOOLCHAIN: ((.:rust_toolchain))
+      run:
+        path: build
+
+  # push images
+  - put: ci-broker-image
+    params:
+      image: ci-broker-image/image.tar
+#      version: ((.:version))
+
+resource_types:
+  - name: key-value
+    type: registry-image
+    source:
+      repository: gstack/keyval-resource
+  - name: git-resource-pinned
+    type: registry-image
+    source:
+      repository: concourse/git-resource
+      tag: 1.16.0
+
+resources:
+# The ci-broker repo
+- name: ci-broker
+  type: git-resource-pinned
+  icon: git
+  source:
+    uri: https://seed.radicle.xyz/zwTxygwuz5LDGBq255RA2CbNGrz8.git
+    branch: main
+    search_remote_refs: true
+    fetch_tags: true
+    git_config:
+    - name: safe.directory
+      value: /tmp/build/get
+#  version:
+#    ref: c0aecbac3a0f5daf90f8110983c81b1ee1972090
+
+# The repo with our Dockerfile
+- name: ci-broker_container
+  type: git-resource-pinned
+  icon: git
+  source:
+    uri: https://seed.radicle.xyz/z23w2HLWVzmFcYPyn6w7yUiNRU8Z7.git
+    branch: main
+    search_remote_refs: true
+    fetch_tags: true
+    git_config:
+    - name: safe.directory
+      value: /tmp/build/get
+#  version:
+#    ref: c0aecbac3a0f5daf90f8110983c81b1ee1972090
+
+# Where we will push the image
+- name: ci-broker-image
+  type: registry-image
+  icon: docker
+  source:
+    repository: quay.io/radicle_in_containers/radicle-broker
+    tag: latest
+    username: ((registry-username))
+    password: ((registry-password))
+
+- name: runner-image
+  type: registry-image
+  source:
+    repository: quay.io/gsaslis/rust-git-builder
+    tag: latest
+
+
+- name: git-params
+  type: key-value
