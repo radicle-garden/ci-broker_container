@@ -65,7 +65,7 @@ jobs:
   
                 echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
   
-                rust_toolchain=`cat ./rust-toolchain | head 1`
+                rust_toolchain=`cat ./rust-toolchain`
   
                 echo "$rust_toolchain" | tr -d '\n' > ../git-facts/rust_toolchain
                 
