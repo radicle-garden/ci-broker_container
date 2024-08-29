@@ -172,7 +172,7 @@ resources:
   type: git-resource-pinned
   icon: git
   source:
-    uri: https://seed.radicle.xyz/z23w2HLWVzmFcYPyn6w7yUiNRU8Z7.git
+    uri: https://seed.radicle.gr/z23w2HLWVzmFcYPyn6w7yUiNRU8Z7.git
     branch: main
     search_remote_refs: true
     fetch_tags: true
