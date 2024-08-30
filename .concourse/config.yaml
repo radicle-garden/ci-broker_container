@@ -65,11 +65,20 @@ jobs:
   
                 echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
   
+                ## rust version 
                 rust_toolchain=`cat ./rust-toolchain`
-  
                 echo "$rust_toolchain" | tr -d '\n' > ../git-facts/rust_toolchain
-                
                 cat ../git-facts/rust_toolchain
+                
+                ## version 
+                if ! version="$(git describe --match='v*' --candidates=1 2>/dev/null)"; then
+                  echo "fatal: no version tag found by 'git describe'" >&2 ; exit 1
+                fi
+                # Remove `v` prefix from version.
+                version=${version#v}
+                
+                echo "$version" | tr -d '\n' > ../git-facts/version
+                
                 ls -alh ../git-facts/
                 pwd
 
@@ -107,6 +116,10 @@ jobs:
     file: git-data/rust_toolchain
     format: raw
     reveal: true
+  - load_var: version
+    file: git-data/version
+    format: raw
+    reveal: true
 
   - task: build-ci-broker-image
     privileged: true
@@ -139,7 +152,7 @@ jobs:
   - put: ci-broker-image
     params:
       image: ci-broker-image/image.tar
-#      version: ((.:version))
+      version: ((.:version))
 
 resource_types:
   - name: key-value
