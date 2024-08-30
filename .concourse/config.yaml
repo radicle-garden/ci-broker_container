@@ -131,6 +131,7 @@ jobs:
         BUILD_ARG_TZ: UTC0
         BUILD_ARG_SOURCE_DATE_EPOCH: ((.:source_date))
         BUILD_ARG_RUST_TOOLCHAIN: ((.:rust_toolchain))
+        BUILD_ARG_PLATFORM: x86_64-unknown-linux-musl
       run:
         path: build
 

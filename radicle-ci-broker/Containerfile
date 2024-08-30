@@ -8,8 +8,6 @@ WORKDIR /src
 ARG TZ
 ARG LC_ALL
 ARG SOURCE_DATE_EPOCH
-ARG VERSION
-ARG GIT_HEAD
 ARG PLATFORM
 
 # Install required packages
@@ -48,7 +46,6 @@ RUN --mount=type=cache,target=/home/rust/.cargo/git \
 FROM alpine:3
 RUN apk add git
 
-ARG VERSION
 ARG PLATFORM
 ENV RADICLE_USER_ID=11011 RADICLE_GROUP_ID=11011
 

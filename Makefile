@@ -7,14 +7,11 @@ DOCKER := $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docke
 COMPOSE := bin/docker-compose
 
 ARCH := `uname -m | sed -e 's/arm64/aarch64/'`
-PLATFORM := `uname -s | tr '[:upper:]' '[:lower:]'`
 
 VARIANT ?= apple-darwin
 ifeq ($(shell uname -s), Linux)
     VARIANT=unknown-linux-musl
 endif
-
-BROKER_VERSION := v0.5.0
 
 RUST_TOOLCHAIN := `cat $(PATH_TO_BROKER)/rust-toolchain | head 1`
 
@@ -24,7 +21,6 @@ image: ## Build container image.
 	echo "building images for $(ARCH)..."
 	$(DOCKER) build \
 	 --build-arg PLATFORM=$(ARCH)-$(VARIANT) \
-	 --build-arg BROKER_VERSION=$(BROKER_VERSION) \
 	 --build-arg RUST_TOOLCHAIN=$(RUST_TOOLCHAIN) \
 	 --file radicle-ci-broker/Containerfile \
 	 --tag radicle_in_containers/radicle-broker:dev \
