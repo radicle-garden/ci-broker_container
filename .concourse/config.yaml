@@ -7,84 +7,84 @@ jobs:
       trigger: true
 
     # tests images
-#    - in_parallel:
-#        fail_fast: true
-#        steps:
-#          # run cargo build
-#          - task: cargo-test-all
-#            image: runner-image
-#            config:
-#              platform: linux
-#              inputs:
-#                - name: ci-broker
-#              outputs:
-#                - name: output.txt
-#              run:
-#                dir: ci-broker
-#                path: /bin/bash
-#                args:
-#                  - -c
-#                  - |
-#                    . "$HOME/.cargo/env"
-#
-#                    git --version
-#                    cargo --version
-#                    rustc --version
-#
-#                    # run tests
-#                    export RUST_BACKTRACE=1
-#                    cargo fmt --check
-#                    cargo clippy --all-targets --workspace -- -Dwarnings
-#                    cargo doc --workspace
-#                    cargo test --workspace --no-fail-fast
+    - in_parallel:
+        fail_fast: true
+        steps:
+          # run cargo build
+          - task: cargo-test-all
+            image: runner-image
+            config:
+              platform: linux
+              inputs:
+                - name: ci-broker
+              outputs:
+                - name: output.txt
+              run:
+                dir: ci-broker
+                path: /bin/bash
+                args:
+                  - -c
+                  - |
+                    . "$HOME/.cargo/env"
+
+                    git --version
+                    cargo --version
+                    rustc --version
+
+                    # run tests
+                    export RUST_BACKTRACE=1
+                    cargo fmt --check
+                    cargo clippy --all-targets --workspace -- -Dwarnings
+                    cargo doc --workspace
+                    cargo test --workspace --no-fail-fast
                                       
 
-    - do:
-      - task: env-vars
-        image: runner-image
-        config:
-          platform: linux
-          inputs:
-            - name: ci-broker
-          outputs: [ { name: git-facts } ]
-          run:
-            path: /bin/bash
-            dir: ci-broker
-            args:
-              - -c
-              - |
-                git --version
-                . "$HOME/.cargo/env"
-  
-                git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
-                # git fetch --all --tags
-  
-                ## rev                        
-                # Set source date. This is honored by `asciidoctor` and other tools.
-                echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
-  
-                echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
-  
-                ## rust version 
-                rust_toolchain=`cat ./rust-toolchain`
-                echo "$rust_toolchain" | tr -d '\n' > ../git-facts/rust_toolchain
-                cat ../git-facts/rust_toolchain
-                
-                ## version 
-                if ! version="$(git describe --match='v*' --candidates=1 2>/dev/null)"; then
-                  echo "fatal: no version tag found by 'git describe'" >&2 ; exit 1
-                fi
-                # Remove `v` prefix from version.
-                version=${version#v}
-                
-                echo "$version" | tr -d '\n' > ../git-facts/version
-                
-                ls -alh ../git-facts/
-                pwd
+          - do:
+            - task: env-vars
+              image: runner-image
+              config:
+                platform: linux
+                inputs:
+                  - name: ci-broker
+                outputs: [ { name: git-facts } ]
+                run:
+                  path: /bin/bash
+                  dir: ci-broker
+                  args:
+                    - -c
+                    - |
+                      git --version
+                      . "$HOME/.cargo/env"
+        
+                      git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
+                      # git fetch --all --tags
+        
+                      ## rev                        
+                      # Set source date. This is honored by `asciidoctor` and other tools.
+                      echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
+        
+                      echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
+        
+                      ## rust version 
+                      rust_toolchain=`cat ./rust-toolchain`
+                      echo "$rust_toolchain" | tr -d '\n' > ../git-facts/rust_toolchain
+                      cat ../git-facts/rust_toolchain
+                      
+                      ## version 
+                      if ! version="$(git describe --match='v*' --candidates=1 2>/dev/null)"; then
+                        echo "fatal: no version tag found by 'git describe'" >&2 ; exit 1
+                      fi
+                      # Remove `v` prefix from version.
+                      version=${version#v}
+                      
+                      echo "$version" | tr -d '\n' > ../git-facts/version
+                      
+                      ls -alh ../git-facts/
+                      pwd
 
-      - put: git-params
-        params:
-          directory: git-facts
+            - put: git-params
+              params:
+                directory: git-facts
 
 
 
@@ -210,7 +210,7 @@ resources:
   type: registry-image
   source:
     repository: quay.io/gsaslis/rust-git-builder
-    tag: latest
+    tag: rust-1.80
 
 
 - name: git-params
