@@ -31,6 +31,9 @@ jobs:
                     cargo --version
                     rustc --version
 
+                    # install radicle 
+                    curl -sSf https://radicle.xyz/install | sh
+                    
                     # run tests
                     export RUST_BACKTRACE=1
                     cargo fmt --check
