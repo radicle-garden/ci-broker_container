@@ -149,6 +149,10 @@ jobs:
         BUILD_ARG_SOURCE_DATE_EPOCH: ((.:source_date))
         BUILD_ARG_RUST_TOOLCHAIN: ((.:rust_toolchain))
         BUILD_ARG_PLATFORM: x86_64-unknown-linux-musl
+        BUILD_ARG_CONCOURSE_ADAPTER_VERSION: v0.6.0
+        BUILD_ARG_GITHUB_ACTIONS_ADAPTER_VERSION: v0.6.0
+        BUILD_ARG_WEBHOOKS_ADAPTER_VERSION: v0.6.0
+
       run:
         path: build
 
