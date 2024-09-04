@@ -33,6 +33,7 @@ jobs:
 
                     # install radicle 
                     curl -sSf https://radicle.xyz/install | sh
+                    export PATH=/root/.radicle/bin:$PATH
                     
                     # run tests
                     export RUST_BACKTRACE=1
