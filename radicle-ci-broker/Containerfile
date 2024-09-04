@@ -2,7 +2,7 @@ ARG RUST_TOOLCHAIN
 
 # Builds release binaries for Radicle.
 FROM rust:${RUST_TOOLCHAIN}-alpine as builder
-LABEL maintainer="Radicle Team <team@radicle.xyz>"
+LABEL maintainer="Yorgos Saslis <yorgos.work@proton.me>"
 WORKDIR /src
 
 ARG TZ
@@ -13,30 +13,26 @@ ARG PLATFORM
 # Install required packages
 RUN apk add git curl musl-dev
 
-# Download dependencies
+# Download dependencies, in a way that will be cached across container image builds (and will rerun only when Cargo.toml and Cargo.lock have changed)
 COPY ["Cargo.toml", "Cargo.lock",  "/src/"]
 RUN mkdir ./src /deploy && echo 'fn main() { println!("Dummy!"); }' > ./src/main.rs
-RUN --mount=type=cache,target=/home/rust/.cargo/git \
-    --mount=type=cache,target=/home/rust/.cargo/registry \
+RUN --mount=type=cache,target=/usr/local/cargo/git \
+    --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     cargo build --all-targets --workspace --release
 RUN rm -rf ./src
 
-# Add cargo targets.
-RUN --mount=type=cache,target=/home/rust/.cargo/git \
-    --mount=type=cache,target=/home/rust/.cargo/registry \
-    rustup target add $PLATFORM
-
-
 # Copy source code
 COPY . .
-#RUN touch -a -m ./src/main.rs
 
+# Add cargo targets.
+#RUN --mount=type=cache,target=/usr/local/rustup \
+#    rustup target add $PLATFORM
 
-
-# Build binaries.
-RUN --mount=type=cache,target=/home/rust/.cargo/git \
-    --mount=type=cache,target=/home/rust/.cargo/registry \
+# Build binaries, using cached dependencies and rust toolchain across builds.
+RUN --mount=type=cache,target=/usr/local/rustup \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     cargo build --all-targets --workspace --release && \
     # Copy executable out of the cache so it is available in the final image.
@@ -52,16 +48,13 @@ ARG GITHUB_ACTIONS_ADAPTER_VERSION
 ARG WEBHOOKS_ADAPTER_VERSION
 ENV RADICLE_USER_ID=11011 RADICLE_GROUP_ID=11011
 
-# Copy over binaries from heartwood image
+# Copy over binaries from builder image
 COPY --from=builder \
 #     /src/target/$PLATFORM/release/cib \
 #     /src/target/$PLATFORM/release/cibtool \
      /deploy/cib \
      /deploy/cibtool \
      /usr/local/bin/
-
-# there is no man page yet
-# COPY --from=builder /src/*.1 /usr/share/man/
 
 # Fetch adapter binaries
 
