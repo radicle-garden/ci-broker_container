@@ -69,7 +69,9 @@ ADD https://minio-api.radicle.gr/radicle-releases/radicle-zulip-adapter/radicle-
 RUN addgroup -S radicle -g $RADICLE_GROUP_ID  && adduser -S radicle -G radicle -u $RADICLE_USER_ID
 
 # Change ownership of necessary directories/files
-RUN chown -R radicle:radicle /home/radicle /usr/local/bin/cib*
+RUN chown -R radicle:radicle /home/radicle /usr/local/bin/cib* && \
+    chown -R radicle:radicle /home/radicle /usr/local/bin/radicle* && \
+    chmod +x /usr/local/bin/radicle*
 
 USER radicle
 WORKDIR /home/radicle
