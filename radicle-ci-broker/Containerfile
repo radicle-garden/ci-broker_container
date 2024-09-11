@@ -46,6 +46,7 @@ ARG PLATFORM
 ARG CONCOURSE_ADAPTER_VERSION
 ARG GITHUB_ACTIONS_ADAPTER_VERSION
 ARG WEBHOOKS_ADAPTER_VERSION
+ARG ZULIP_ADAPTER_VERSION
 ENV RADICLE_USER_ID=11011 RADICLE_GROUP_ID=11011
 
 # Copy over binaries from builder image
@@ -61,6 +62,7 @@ COPY --from=builder \
 ADD https://minio-api.radicle.gr/radicle-releases/radicle-concourse-adapter/radicle-concourse-adapter-linux-amd64-${CONCOURSE_ADAPTER_VERSION} /usr/local/bin/radicle-concourse-adapter
 ADD https://minio-api.radicle.gr/radicle-releases/radicle-github-actions-adapter/radicle-github-actions-adapter-linux-amd64-${GITHUB_ACTIONS_ADAPTER_VERSION} /usr/local/bin/radicle-github-actions-adapter
 ADD https://minio-api.radicle.gr/radicle-releases/radicle-webhooks-adapter/radicle-webhooks-adapter-linux-amd64-${WEBHOOKS_ADAPTER_VERSION} /usr/local/bin/radicle-webhooks-adapter
+ADD https://minio-api.radicle.gr/radicle-releases/radicle-zulip-adapter/radicle-zulip-adapter-linux-amd64-${ZULIP_ADAPTER_VERSION} /usr/local/bin/radicle-zulip-adapter
 
 
 # Create a non-root user
