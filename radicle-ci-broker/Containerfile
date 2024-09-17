@@ -59,24 +59,21 @@ COPY --from=builder \
 
 # Fetch adapter binaries
 
-ADD https://minio-api.radicle.gr/radicle-releases/radicle-concourse-adapter/radicle-concourse-adapter-linux-amd64-${CONCOURSE_ADAPTER_VERSION} /usr/local/bin/radicle-concourse-adapter
-ADD https://minio-api.radicle.gr/radicle-releases/radicle-github-actions-adapter/radicle-github-actions-adapter-linux-amd64-${GITHUB_ACTIONS_ADAPTER_VERSION} /usr/local/bin/radicle-github-actions-adapter
-ADD https://minio-api.radicle.gr/radicle-releases/radicle-webhooks-adapter/radicle-webhooks-adapter-linux-amd64-${WEBHOOKS_ADAPTER_VERSION} /usr/local/bin/radicle-webhooks-adapter
-ADD https://minio-api.radicle.gr/radicle-releases/radicle-zulip-adapter/radicle-zulip-adapter-linux-amd64-${ZULIP_ADAPTER_VERSION} /usr/local/bin/radicle-zulip-adapter
+RUN wget https://minio-api.radicle.gr/radicle-releases/radicle-concourse-adapter/radicle-concourse-adapter-linux-amd64-${CONCOURSE_ADAPTER_VERSION} -O /usr/local/bin/radicle-concourse-adapter
+RUN wget https://minio-api.radicle.gr/radicle-releases/radicle-github-actions-adapter/radicle-github-actions-adapter-linux-amd64-${GITHUB_ACTIONS_ADAPTER_VERSION} -O /usr/local/bin/radicle-github-actions-adapter
+RUN wget https://minio-api.radicle.gr/radicle-releases/radicle-webhooks-adapter/radicle-webhooks-adapter-linux-amd64-${WEBHOOKS_ADAPTER_VERSION} -O /usr/local/bin/radicle-webhooks-adapter
+RUN wget https://minio-api.radicle.gr/radicle-releases/radicle-zulip-adapter/radicle-zulip-adapter-linux-amd64-${ZULIP_ADAPTER_VERSION} -O /usr/local/bin/radicle-zulip-adapter
 
 
 # Create a non-root user
 RUN addgroup -S radicle -g $RADICLE_GROUP_ID  && adduser -S radicle -G radicle -u $RADICLE_USER_ID
 
 # Change ownership of necessary directories/files
-RUN chown -R radicle:radicle /home/radicle /usr/local/bin/cib* && \
-    chown -R radicle:radicle /home/radicle /usr/local/bin/radicle* && \
+RUN chown -R radicle:radicle /home/radicle /usr/local/bin/cib* /usr/local/bin/radicle* && \
     chmod ugo+rx /usr/local/bin/radicle*
 
 USER radicle
 WORKDIR /home/radicle
-
-
 
 EXPOSE 8080
 
