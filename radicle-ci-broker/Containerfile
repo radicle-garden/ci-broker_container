@@ -71,7 +71,7 @@ RUN addgroup -S radicle -g $RADICLE_GROUP_ID  && adduser -S radicle -G radicle -
 # Change ownership of necessary directories/files
 RUN chown -R radicle:radicle /home/radicle /usr/local/bin/cib* && \
     chown -R radicle:radicle /home/radicle /usr/local/bin/radicle* && \
-    chmod +x /usr/local/bin/radicle*
+    chmod ugo+rx /usr/local/bin/radicle*
 
 USER radicle
 WORKDIR /home/radicle
