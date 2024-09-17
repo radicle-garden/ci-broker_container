@@ -2,9 +2,10 @@
 
 PATH_TO_BROKER := ../radicle-ci-broker/
 
-CONCOURSE_ADAPTER_VERSION := v0.6.0
-GITHUB_ACTIONS_ADAPTER_VERSION := v0.6.0
-WEBHOOKS_ADAPTER_VERSION := v0.6.0
+CONCOURSE_ADAPTER_VERSION := v0.6.2
+GITHUB_ACTIONS_ADAPTER_VERSION := v0.6.2
+WEBHOOKS_ADAPTER_VERSION := v0.6.2
+ZULIP_ADAPTER_VERSION := v0.5.1
 
 # Detect docker or podman being available, with preference to podman.
 DOCKER := $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
@@ -29,6 +30,7 @@ image: ## Build container image.
 	 --build-arg CONCOURSE_ADAPTER_VERSION=$(CONCOURSE_ADAPTER_VERSION) \
 	 --build-arg GITHUB_ACTIONS_ADAPTER_VERSION=$(GITHUB_ACTIONS_ADAPTER_VERSION) \
 	 --build-arg WEBHOOKS_ADAPTER_VERSION=$(WEBHOOKS_ADAPTER_VERSION) \
+	 --build-arg ZULIP_ADAPTER_VERSION=$(ZULIP_ADAPTER_VERSION) \
 	 --file radicle-ci-broker/Containerfile \
 	 --tag radicle_in_containers/radicle-broker:dev \
 	 $(PATH_TO_BROKER)
