@@ -106,6 +106,35 @@ jobs:
       - tests
   - get: ci-broker_container
 
+  - get: webhooks-adapter-binary
+    trigger: true
+
+  - get: concourse-adapter-binary
+    trigger: true
+
+  - get: zulip-adapter-binary
+    trigger: true
+
+  - get: github-actions-adapter-binary
+    trigger: true
+
+  - load_var: webhooks-adapter-binary-version
+    file: webhooks-adapter-binary/version
+    format: raw
+    reveal: true
+  - load_var: concourse-adapter-binary-version
+    file: concourse-adapter-binary/version
+    format: raw
+    reveal: true
+  - load_var: zulip-adapter-binary-version
+    file: zulip-adapter-binary/version
+    format: raw
+    reveal: true
+  - load_var: github-actions-adapter-binary-version
+    file: github-actions-adapter-binary/version
+    format: raw
+    reveal: true
+
   - get: git-data
     resource: git-params
     trigger: true
@@ -152,10 +181,10 @@ jobs:
         BUILD_ARG_SOURCE_DATE_EPOCH: ((.:source_date))
         BUILD_ARG_RUST_TOOLCHAIN: ((.:rust_toolchain))
         BUILD_ARG_PLATFORM: x86_64-unknown-linux-musl
-        BUILD_ARG_CONCOURSE_ADAPTER_VERSION: v0.6.2
-        BUILD_ARG_GITHUB_ACTIONS_ADAPTER_VERSION: v0.6.2
-        BUILD_ARG_WEBHOOKS_ADAPTER_VERSION: v0.6.3
-        BUILD_ARG_ZULIP_ADAPTER_VERSION: v0.5.1
+        BUILD_ARG_CONCOURSE_ADAPTER_VERSION: ((.:concourse-adapter-binary-version))
+        BUILD_ARG_GITHUB_ACTIONS_ADAPTER_VERSION: ((.:github-actions-adapter-binary-version))
+        BUILD_ARG_WEBHOOKS_ADAPTER_VERSION: ((.:webhooks-adapter-binary-version))
+        BUILD_ARG_ZULIP_ADAPTER_VERSION: ((.:zulip-adapter-binary-version))
 
       run:
         path: build
@@ -227,3 +256,39 @@ resources:
 
 - name: git-params
   type: key-value
+
+- name: webhooks-adapter-binary
+  type: s3
+  source:
+    bucket: radicle-releases
+    regexp: radicle-webhooks-adapter/radicle-webhooks-adapter-linux-amd64-(.*)
+    endpoint: https://minio-api.radicle.gr
+    access_key_id: ((access_key_id))
+    secret_access_key: ((secret_access_key))
+
+- name: concourse-adapter-binary
+  type: s3
+  source:
+    bucket: radicle-releases
+    regexp: radicle-concourse-adapter/radicle-concourse-adapter-linux-amd64-(.*)
+    endpoint: https://minio-api.radicle.gr
+    access_key_id: ((access_key_id))
+    secret_access_key: ((secret_access_key))
+
+- name: zulip-adapter-binary
+  type: s3
+  source:
+    bucket: radicle-releases
+    regexp: radicle-zulip-adapter/radicle-zulip-adapter-linux-amd64-(.*)
+    endpoint: https://minio-api.radicle.gr
+    access_key_id: ((access_key_id))
+    secret_access_key: ((secret_access_key))
+
+- name: github-actions-adapter-binary
+  type: s3
+  source:
+    bucket: radicle-releases
+    regexp: radicle-github-actions-adapter/radicle-github-actions-adapter-linux-amd64-(.*)
+    endpoint: https://minio-api.radicle.gr
+    access_key_id: ((access_key_id))
+    secret_access_key: ((secret_access_key))
