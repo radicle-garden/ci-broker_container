@@ -6,7 +6,6 @@ jobs:
     - get: ci-broker
       trigger: true
 
-    # tests images
     - in_parallel:
         fail_fast: true
         steps:
