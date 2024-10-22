@@ -240,8 +240,8 @@ resources:
   source:
     repository: quay.io/radicle_in_containers/radicle-broker
     tag: latest
-    username: ((registry-username))
-    password: ((registry-password))
+    username: ((registry_username))
+    password: ((registry_password))
 
 - name: runner-image
   type: registry-image
