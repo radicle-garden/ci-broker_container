@@ -218,6 +218,8 @@ resources:
     git_config:
     - name: safe.directory
       value: /tmp/build/get
+  version:
+    ref: 13d37ce087afc19c8ab57835fb4e819af7e10957
 
 # The repo with our Dockerfile
 - name: ci-broker_container
