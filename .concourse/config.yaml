@@ -260,8 +260,6 @@ resources:
     bucket: radicle-releases
     regexp: radicle-webhooks-adapter/radicle-webhooks-adapter-linux-amd64-(.*)
     endpoint: https://minio-api.radicle.gr
-    access_key_id: ((access_key_id))
-    secret_access_key: ((secret_access_key))
 
 - name: concourse-adapter-binary
   type: s3
@@ -269,8 +267,6 @@ resources:
     bucket: radicle-releases
     regexp: radicle-concourse-adapter/radicle-concourse-adapter-linux-amd64-(.*)
     endpoint: https://minio-api.radicle.gr
-    access_key_id: ((access_key_id))
-    secret_access_key: ((secret_access_key))
 
 - name: zulip-adapter-binary
   type: s3
@@ -278,8 +274,6 @@ resources:
     bucket: radicle-releases
     regexp: radicle-zulip-adapter/radicle-zulip-adapter-linux-amd64-(.*)
     endpoint: https://minio-api.radicle.gr
-    access_key_id: ((access_key_id))
-    secret_access_key: ((secret_access_key))
 
 - name: github-actions-adapter-binary
   type: s3
@@ -287,5 +281,3 @@ resources:
     bucket: radicle-releases
     regexp: radicle-github-actions-adapter/radicle-github-actions-adapter-linux-amd64-(.*)
     endpoint: https://minio-api.radicle.gr
-    access_key_id: ((access_key_id))
-    secret_access_key: ((secret_access_key))
