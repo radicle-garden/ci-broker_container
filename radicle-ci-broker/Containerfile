@@ -34,7 +34,7 @@ RUN --mount=type=cache,target=/usr/local/rustup \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --all-targets --workspace --release && \
+    cargo build --all-targets --workspace && \
     # Copy executable out of the cache so it is available in the final image.
     cp target/release/cib* /deploy/
 
