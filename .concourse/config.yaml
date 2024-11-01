@@ -250,7 +250,6 @@ resources:
     repository: quay.io/gsaslis/rust-git-builder
     tag: rust-1.80
 
-
 - name: git-params
   type: key-value
 
