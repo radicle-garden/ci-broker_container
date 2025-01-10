@@ -219,7 +219,7 @@ resources:
     - name: safe.directory
       value: /tmp/build/get
   version:
-    ref: e9f51c5c93e2f262e6e740a53d4e9e0c1cc0b6f3
+    ref: 14d7b5322b87eac37af183c08437534bb20f19f5
 
 # The repo with our Dockerfile
 - name: ci-broker_container
