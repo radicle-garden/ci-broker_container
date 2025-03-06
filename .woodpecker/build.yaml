@@ -1,0 +1,118 @@
+
+when:
+  - event: [push, manual, pull_request]
+
+matrix:
+  RUST_TOOLCHAIN:
+    - 1.85
+  CONCOURSE_ADAPTER_VERSION:
+    - v0.6.6
+  GITHUB_ACTIONS_ADAPTER_VERSION:
+    - v0.6.2
+  WEBHOOKS_ADAPTER_VERSION:
+    - v0.7.0
+  ZULIP_ADAPTER_VERSION:
+    - v0.5.1
+
+clone:
+ - name: git
+   image: woodpeckerci/plugin-git
+   settings:
+    submodule-partial: false
+
+steps:
+  - name: Test
+    image: docker.io/library/rust:${RUST_TOOLCHAIN}
+    directory: ci-broker
+    commands:
+      - git --version
+      - cargo --version
+      - rustc --version
+
+      # fetching the tags is required for running Broker test suite, as that tries to checkout specific tags.
+      - git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
+
+      # install radicle
+      - curl -sSf https://radicle.xyz/install | sh
+      - export PATH=/root/.radicle/bin:$PATH
+
+      #     # Configure Git so that it can be used in the tests for this
+      #     # project.
+      - git config --global user.email "test@example.com"
+      - git config --global user.name "Testy McTestface"
+
+      # run tests
+      - export RUST_BACKTRACE=1
+      - cargo fmt --check
+      - cargo clippy --all-targets --workspace -- -Dwarnings
+      - cargo doc --workspace
+      - cargo test --workspace --no-fail-fast
+
+  - name: vars
+    image: docker.io/library/rust:${RUST_TOOLCHAIN}
+    directory: ci-broker
+    commands:
+      - git --version
+
+      - git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
+      # git fetch --all --tags
+
+      ## rev
+      # Set source date. This is honored by `asciidoctor` and other tools.
+      - echo 'export SOURCE_DATE_EPOCH='"$(git log -1 --pretty=%ct)" >> ../envvars
+      - echo 'export GIT_HEAD='"$(git rev-parse --short HEAD)" >> ../envvars
+
+      ## version
+      - git describe --match='v*' --candidates=1 2>/dev/null
+      - export VERSION="$(git describe --match='v*' --candidates=1 2>/dev/null)"
+      - echo $VERSION
+      # Remove `v` prefix from version.
+      - echo 'export VERSION='"$${VERSION#v}" >> ../envvars
+      # TODO: fail here if version not found
+
+      - pwd
+
+      - cat ../envvars
+      - . ../envvars
+      - echo "version $VERSION , date $SOURCE_DATE_EPOCH"
+      - echo "$VERSION" > ../.tags
+
+
+  - name: build-image
+    image: woodpeckerci/plugin-docker-buildx:5.2.1
+    settings:
+#      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
+      platforms: linux/amd64
+      repo: quay.io/radicle_in_containers/radicle-broker
+      registry: quay.io
+      dry-run: true
+      tags_file: .tags
+      context: ci-broker
+      dockerfile: radicle-ci-broker/Containerfile
+      build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl,CONCOURSE_ADAPTER_VERSION=${CONCOURSE_ADAPTER_VERSION},ZULIP_ADAPTER_VERSION=${ZULIP_ADAPTER_VERSION},GITHUB_ACTIONS_ADAPTER_VERSION=${GITHUB_ACTIONS_ADAPTER_VERSION},WEBHOOKS_ADAPTER_VERSION=${WEBHOOKS_ADAPTER_VERSION},RUST_TOOLCHAIN=${RUST_TOOLCHAIN}
+      build_args_from_env:
+      # FIXME: this is not read correctly from the ci-broker repo, as per the above SOURCE_DATE_EPOCH env var
+        - SOURCE_DATE_EPOCH
+    when:
+      - event: pull_request
+
+  - name: publish-image
+    image: woodpeckerci/plugin-docker-buildx:5.2.1
+    settings:
+#      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
+      platforms: linux/amd64
+      repo: quay.io/radicle_in_containers/radicle-broker
+      registry: quay.io
+      tags_file: .tags
+      context: ci-broker
+      dockerfile: radicle-ci-broker/Containerfile
+      build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl,CONCOURSE_ADAPTER_VERSION=${CONCOURSE_ADAPTER_VERSION},ZULIP_ADAPTER_VERSION=${ZULIP_ADAPTER_VERSION},GITHUB_ACTIONS_ADAPTER_VERSION=${GITHUB_ACTIONS_ADAPTER_VERSION},WEBHOOKS_ADAPTER_VERSION=${WEBHOOKS_ADAPTER_VERSION},RUST_TOOLCHAIN=${RUST_TOOLCHAIN}
+      build_args_from_env:
+        - SOURCE_DATE_EPOCH
+      username:
+        from_secret: quay_username
+      password:
+        from_secret: quay_password
+    when:
+      - event: push
+        branch: main

@@ -1,7 +1,7 @@
 ARG RUST_TOOLCHAIN
 
 # Builds release binaries for Radicle.
-FROM rust:${RUST_TOOLCHAIN}-alpine as builder
+FROM docker.io/library/rust:${RUST_TOOLCHAIN}-alpine as builder
 LABEL maintainer="Yorgos Saslis <yorgos.work@proton.me>"
 WORKDIR /src
 
@@ -39,7 +39,7 @@ RUN --mount=type=cache,target=/usr/local/rustup \
     cp target/debug/cib* /deploy/
 
 
-FROM alpine:3
+FROM docker.io/library/alpine:3
 RUN apk add git
 
 ARG PLATFORM
