@@ -22,7 +22,7 @@ clone:
 
 steps:
   - name: Test
-    image: docker.io/library/rust:${RUST_TOOLCHAIN}
+    image: quay.io/gsaslis/rust-git-builder:rust-1.80
     directory: ci-broker
     commands:
       - git --version
