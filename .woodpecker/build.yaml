@@ -24,29 +24,33 @@ steps:
   - name: Test
     image: quay.io/gsaslis/rust-git-builder:rust-1.80
     directory: ci-broker
-    commands:
-      - git --version
-      - cargo --version
-      - rustc --version
+    entrypoint:
+      - "/bin/bash"
+      - "-c"
+      - |
+        . "$HOME/.cargo/env"
+        git --version
+        cargo --version
+        rustc --version
 
-      # fetching the tags is required for running Broker test suite, as that tries to checkout specific tags.
-      - git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
+        # fetching the tags is required for running Broker test suite, as that tries to checkout specific tags.
+        git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
 
-      # install radicle
-      - curl -sSf https://radicle.xyz/install | sh
-      - export PATH=/root/.radicle/bin:$PATH
+        # install radicle
+        curl -sSf https://radicle.xyz/install | sh
+        export PATH=/root/.radicle/bin:$PATH
 
-      #     # Configure Git so that it can be used in the tests for this
-      #     # project.
-      - git config --global user.email "test@example.com"
-      - git config --global user.name "Testy McTestface"
+        # Configure Git so that it can be used in the tests for this
+        # project.
+        git config --global user.email "test@example.com"
+        git config --global user.name "Testy McTestface"
 
-      # run tests
-      - export RUST_BACKTRACE=1
-      - cargo fmt --check
-      - cargo clippy --all-targets --workspace -- -Dwarnings
-      - cargo doc --workspace
-      - cargo test --workspace --no-fail-fast
+        # run tests
+        export RUST_BACKTRACE=1
+        cargo fmt --check
+        cargo clippy --all-targets --workspace -- -Dwarnings
+        cargo doc --workspace
+        cargo test --workspace --no-fail-fast
 
   - name: vars
     image: docker.io/library/rust:${RUST_TOOLCHAIN}
