@@ -40,8 +40,7 @@ steps:
         curl -sSf https://radicle.xyz/install | sh
         export PATH=/root/.radicle/bin:$PATH
 
-        # Configure Git so that it can be used in the tests for this
-        # project.
+        # Configure Git so that it can be used in the tests for this project.
         git config --global user.email "test@example.com"
         git config --global user.name "Testy McTestface"
 
