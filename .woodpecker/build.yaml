@@ -53,7 +53,7 @@ steps:
         cargo test --workspace --no-fail-fast
 
   - name: vars
-    image: docker.io/library/rust:${RUST_TOOLCHAIN}
+    image: quay.io/gsaslis/rust-git-builder:rust-1.80
     directory: ci-broker
     commands:
       - git --version
@@ -70,6 +70,7 @@ steps:
       - git describe --match='v*' --candidates=1 2>/dev/null
       - export VERSION="$(git describe --match='v*' --candidates=1 2>/dev/null)"
       - echo $VERSION
+
       # Remove `v` prefix from version.
       - echo 'export VERSION='"$${VERSION#v}" >> ../envvars
       # TODO: fail here if version not found
