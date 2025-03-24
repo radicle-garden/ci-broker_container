@@ -28,6 +28,8 @@ steps:
       - "/bin/bash"
       - "-c"
       - |
+        set -x
+        
         . "$HOME/.cargo/env"
         git --version
         cargo --version
@@ -44,6 +46,8 @@ steps:
         git config --global user.email "test@example.com"
         git config --global user.name "Testy McTestface"
 
+        env 
+        
         # run tests
         export RUST_BACKTRACE=1
         cargo fmt --check
