@@ -28,7 +28,7 @@ steps:
       - "/bin/bash"
       - "-c"
       - |
-        set -x
+        set -xeuo pipefail
         
         . "$HOME/.cargo/env"
         git --version
@@ -46,7 +46,8 @@ steps:
         git config --global user.email "test@example.com"
         git config --global user.name "Testy McTestface"
 
-        env 
+        pwd
+        env | sort
         
         # run tests
         export RUST_BACKTRACE=1
