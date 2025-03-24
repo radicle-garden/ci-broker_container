@@ -38,7 +38,7 @@ steps:
         # fetching the tags is required for running Broker test suite, as that tries to checkout specific tags.
         git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
 
-        # install radicle
+        # install radicle, required by tests
         curl -sSf https://radicle.xyz/install | sh
         export PATH=/root/.radicle/bin:$PATH
 
