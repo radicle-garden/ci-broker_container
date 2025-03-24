@@ -64,7 +64,6 @@ steps:
       - git --version
 
       - git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
-      # git fetch --all --tags
 
       ## rev
       # Set source date. This is honored by `asciidoctor` and other tools.
