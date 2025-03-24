@@ -118,5 +118,6 @@ steps:
       password:
         from_secret: quay_password
     when:
+      - event: manual
       - event: push
         branch: main
