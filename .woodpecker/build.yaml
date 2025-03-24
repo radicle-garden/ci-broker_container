@@ -19,6 +19,7 @@ clone:
    image: woodpeckerci/plugin-git
    settings:
     submodule-partial: false
+    path: /woodpecker/src/z23w2HLWVzmFcYPyn6w7yUiNRU8Z7/ci-broker
 
 steps:
   - name: Test
