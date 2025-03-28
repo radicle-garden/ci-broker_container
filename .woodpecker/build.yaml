@@ -51,7 +51,7 @@ steps:
         
         # run checks
         export RUST_BACKTRACE=1
-        export CARGO_TARGET_DIR=/tmp
+        # export CARGO_TARGET_DIR=/tmp
         cargo fmt --check
         cargo clippy --all-targets --workspace -- -Dwarnings
         cargo doc --workspace
