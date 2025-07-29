@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-PATH_TO_BROKER := ../radicle-ci-broker/
+PATH_TO_BROKER := ./ci-broker
 
 CONCOURSE_ADAPTER_VERSION := v0.6.2
 GITHUB_ACTIONS_ADAPTER_VERSION := v0.6.2
@@ -18,7 +18,7 @@ ifeq ($(shell uname -s), Linux)
     VARIANT=unknown-linux-musl
 endif
 
-RUST_TOOLCHAIN := `cat $(PATH_TO_BROKER)/rust-toolchain`
+RUST_TOOLCHAIN := `awk -F'"' '/rust-version/ {print $$2}' $(PATH_TO_BROKER)/Cargo.toml`
 
 
 .PHONY: images

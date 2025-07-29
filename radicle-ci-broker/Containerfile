@@ -30,13 +30,13 @@ COPY . .
 #    rustup target add $PLATFORM
 
 # Build binaries, using cached dependencies and rust toolchain across builds.
-RUN --mount=type=cache,target=/usr/local/rustup \
-    --mount=type=cache,target=/usr/local/cargo/git \
+#--mount=type=cache,target=/usr/local/rustup \
+RUN --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --all-targets --workspace && \
+    cargo build --all-targets --workspace \
     # Copy executable out of the cache so it is available in the final image.
-    cp target/debug/cib* /deploy/
+    && cp target/debug/cib target/debug/cibtool target/debug/synthetic-events /deploy/
 
 
 FROM docker.io/library/alpine:3
