@@ -22,7 +22,7 @@ clone:
 
 steps:
   - name: Test
-    image: quay.io/gsaslis/rust-git-builder:rust-1.80
+    image: quay.io/gsaslis/rust-git-builder:rust-1.85
     directory: ci-broker
     entrypoint:
       - "/bin/bash"
@@ -57,7 +57,7 @@ steps:
         cargo test --workspace --no-fail-fast
 
   - name: vars
-    image: quay.io/gsaslis/rust-git-builder:rust-1.80
+    image: quay.io/gsaslis/rust-git-builder:rust-1.85
     directory: ci-broker
     commands:
       - git --version
@@ -91,7 +91,7 @@ steps:
     settings:
 #      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
-      repo: quay.io/radicle_in_containers/radicle-broker
+      repo: quay.io/radicle_garden/radicle-broker
       registry: quay.io
       dry-run: true
       tags_file: .tags
@@ -109,7 +109,7 @@ steps:
     settings:
 #      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
-      repo: quay.io/radicle_in_containers/radicle-broker
+      repo: quay.io/radicle_garden/radicle-broker
       registry: quay.io
       tags_file: .tags
       context: ci-broker
