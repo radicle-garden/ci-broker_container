@@ -51,10 +51,7 @@ steps:
         
         # run checks
         export RUST_BACKTRACE=1
-        cargo fmt --check
-        # cargo clippy --all-targets --workspace -- -Dwarnings
-        cargo doc --workspace
-        cargo test --workspace --no-fail-fast
+        make build test doc
 
   - name: vars
     image: quay.io/gsaslis/rust-git-builder:rust-1.85
