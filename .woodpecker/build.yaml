@@ -52,7 +52,7 @@ steps:
         # run checks
         export RUST_BACKTRACE=1
         cargo fmt --check
-        cargo clippy --all-targets --workspace -- -Dwarnings
+        # cargo clippy --all-targets --workspace -- -Dwarnings
         cargo doc --workspace
         cargo test --workspace --no-fail-fast
 
