@@ -51,7 +51,9 @@ steps:
         
         # run checks
         export RUST_BACKTRACE=1
-        make build test doc
+        make build 
+        make test 
+        make doc
 
   - name: vars
     image: quay.io/gsaslis/rust-git-builder:rust-1.85
