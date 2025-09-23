@@ -52,7 +52,8 @@ steps:
         # run checks
         export RUST_BACKTRACE=1
         make build 
-        make test 
+        # make test
+        cargo test -- --test-threads 1
         make doc
 
   - name: vars
