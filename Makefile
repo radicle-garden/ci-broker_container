@@ -39,6 +39,11 @@ image: ## Build container image.
 smoke: ## Smoke test for container image
 	$(DOCKER) run -it radicle_in_containers/radicle-broker:dev --version | grep 'CI broker starts'
 
+.PHONY: update
+fetch:
+	cd ci-broker
+	git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
+	cd ../
 
 # Check http://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 help: ## Print this help
