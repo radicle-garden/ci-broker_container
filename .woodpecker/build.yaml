@@ -54,7 +54,7 @@ steps:
         make build 
         # make test
         cargo test -- --test-threads 1
-        make doc
+        # make doc
 
   - name: vars
     image: quay.io/gsaslis/rust-git-builder:rust-1.85
