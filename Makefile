@@ -2,9 +2,9 @@
 
 PATH_TO_BROKER := ./ci-broker
 
-CONCOURSE_ADAPTER_VERSION := v0.6.2
+CONCOURSE_ADAPTER_VERSION := v0.6.6
 GITHUB_ACTIONS_ADAPTER_VERSION := v0.6.2
-WEBHOOKS_ADAPTER_VERSION := v0.6.2
+WEBHOOKS_ADAPTER_VERSION := v0.9.1
 ZULIP_ADAPTER_VERSION := v0.5.1
 
 # Detect docker or podman being available, with preference to podman.
@@ -41,9 +41,7 @@ smoke: ## Smoke test for container image
 
 .PHONY: update
 fetch:
-	cd ci-broker
-	git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
-	cd ../
+	pushd ci-broker && git fetch origin 'refs/namespaces/z6MkgEMYod7Hxfy9qCvDv5hYHkZ4ciWmLFgfvm3Wn1b2w2FV/refs/tags/*:refs/tags/*'
 
 # Check http://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 help: ## Print this help
