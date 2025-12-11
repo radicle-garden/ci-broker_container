@@ -55,6 +55,10 @@ steps:
         # make test
         cargo test -- --test-threads 1
         # make doc
+    backend_options:
+      kubernetes:
+        nodeSelector:
+          k8s.scaleway.com/workload: "high_cpu"
 
   - name: vars
     image: quay.io/gsaslis/rust-git-builder:rust-1.85
@@ -101,6 +105,10 @@ steps:
       build_args_from_env:
       # FIXME: this is not read correctly from the ci-broker repo, as per the above SOURCE_DATE_EPOCH env var
         - SOURCE_DATE_EPOCH
+    backend_options:
+      kubernetes:
+        nodeSelector:
+          k8s.scaleway.com/workload: "high_cpu"
     when:
       - event: pull_request
 
@@ -121,6 +129,10 @@ steps:
         from_secret: quay_username
       password:
         from_secret: quay_password
+    backend_options:
+      kubernetes:
+        nodeSelector:
+          k8s.scaleway.com/workload: "high_cpu"
     when:
       - event: manual
       - event: push
