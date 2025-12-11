@@ -53,7 +53,7 @@ steps:
         export RUST_BACKTRACE=1
         make build 
         # make test
-        cargo test -- --test-threads 1
+        # disable test as project runs its own CI
         # make doc
     backend_options:
       kubernetes:
